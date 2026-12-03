@@ -37,7 +37,11 @@ const crew = (homeData.blocks as any[]).find(b => b._template === 'crew');
       title={crew.title}
       intro={crew.intro}
       stats={crew.stats}
+      foundersLabel={crew.foundersLabel}
+      founders={crew.founders}
+      rolesLabel={crew.rolesLabel}
       roles={crew.roles}
+      closing={crew.closing}
     />
   )}
 </BaseLayout>

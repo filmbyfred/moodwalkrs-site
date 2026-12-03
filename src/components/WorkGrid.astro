@@ -65,16 +65,36 @@ const projects: Project[] = getProjectsInOrder(slugs);
 </section>
 
 <script>
-  // Autoplay preview videos on hover, pause + rewind on leave
-  document.querySelectorAll<HTMLAnchorElement>('.work-card.has-video').forEach((card) => {
-    const video = card.querySelector<HTMLVideoElement>('video.work-card__video');
-    if (!video) return;
-    card.addEventListener('mouseenter', () => {
-      video.currentTime = 0;
-      video.play().catch(() => {/* autoplay blocked — no-op */});
+  const cards = document.querySelectorAll<HTMLAnchorElement>('.work-card.has-video');
+  const canHover = window.matchMedia('(hover: hover)').matches;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = (navigator as any).connection?.saveData === true;
+
+  if (canHover) {
+    // Desktop: preview plays on hover, pauses on leave
+    cards.forEach((card) => {
+      const video = card.querySelector<HTMLVideoElement>('video.work-card__video');
+      if (!video) return;
+      card.addEventListener('mouseenter', () => {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      });
+      card.addEventListener('mouseleave', () => video.pause());
     });
-    card.addEventListener('mouseleave', () => {
-      video.pause();
-    });
-  });
+  } else if (!reduce && !saveData && 'IntersectionObserver' in window) {
+    // Touch: the card centred on screen plays its preview (one at a time)
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const video = entry.target.querySelector<HTMLVideoElement>('video.work-card__video');
+        if (!video) return;
+        if (entry.isIntersecting) {
+          video.play().then(() => entry.target.classList.add('is-playing')).catch(() => {});
+        } else {
+          video.pause();
+          entry.target.classList.remove('is-playing');
+        }
+      });
+    }, { rootMargin: '-35% 0px -35% 0px', threshold: 0 });
+    cards.forEach((c) => io.observe(c));
+  }
 </script>

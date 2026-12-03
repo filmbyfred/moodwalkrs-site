@@ -55,11 +55,7 @@
         "3d-process-control",
         "index-break",
         "index"
-      ],
-      "allLink": {
-        "label": "All projects (19) →",
-        "href": "/#work"
-      }
+      ]
     },
     {
       "_template": "statement",
@@ -184,23 +180,60 @@
       ],
       "rolesLabel": "Disciplines",
       "roles": [
-        { "name": "Producers", "count": "04" },
-        { "name": "Directors", "count": "03" },
-        { "name": "Creative Dir.", "count": "02" },
-        { "name": "Art Directors", "count": "02" },
-        { "name": "Creative Tech", "count": "03" },
-        { "name": "AI / VFX", "count": "04" },
-        { "name": "DOPs", "count": "02" },
-        { "name": "Editors", "count": "03" }
+        {
+          "name": "Producers",
+          "count": "04"
+        },
+        {
+          "name": "Directors",
+          "count": "03"
+        },
+        {
+          "name": "Creative Dir.",
+          "count": "02"
+        },
+        {
+          "name": "Art Directors",
+          "count": "02"
+        },
+        {
+          "name": "Creative Tech",
+          "count": "03"
+        },
+        {
+          "name": "AI / VFX",
+          "count": "04"
+        },
+        {
+          "name": "DOPs",
+          "count": "02"
+        },
+        {
+          "name": "Editors",
+          "count": "03"
+        }
       ],
       "closing": "We build our own tools. We scale without losing soul. We create faster — with precision & quality."
     },
     {
       "_template": "clients",
       "names": [
-        "Zara", "Nike", "Apple", "Valentino", "Uber Eats", "Shein",
-        "Cuisinella", "L'Oréal", "SNCF", "Freepik", "Havas", "Renault",
-        "Audi", "WPP", "BETC", "Publicis"
+        "Zara",
+        "Nike",
+        "Apple",
+        "Valentino",
+        "Uber Eats",
+        "Shein",
+        "Cuisinella",
+        "L'Oréal",
+        "SNCF",
+        "Freepik",
+        "Havas",
+        "Renault",
+        "Audi",
+        "WPP",
+        "BETC",
+        "Publicis"
       ]
     },
     {
@@ -210,10 +243,19 @@
       "email": "hello@moodwalkrs.com",
       "sub": "Paris — worldwide · Open to briefs, crews & noise-makers.",
       "ctas": [
-        { "label": "Start a project", "href": "#brief", "primary": true },
-        { "label": "Send a brief",     "href": "#brief" },
-        { "label": "Book a call",      "href": "mailto:hello@moodwalkrs.com?subject=Booking%20a%20call" },
-        { "label": "Watch the reel",   "href": "/#work" }
+        {
+          "label": "Start a project",
+          "href": "#brief",
+          "primary": true
+        },
+        {
+          "label": "Book a call",
+          "href": "mailto:hello@moodwalkrs.com?subject=Booking%20a%20call"
+        },
+        {
+          "label": "Watch the reel",
+          "href": "/project/showreel-moodwalkrs/"
+        }
       ],
       "form": {
         "enabled": true,

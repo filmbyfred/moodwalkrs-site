@@ -1,4 +1,14 @@
 ---
+// Self-hosted fonts (no Google Fonts call → nothing for DNS/ad blockers to block,
+// no third-party request, GDPR-clean).
+import '@fontsource/archivo-black/400.css';
+import '@fontsource/inter-tight/300.css';
+import '@fontsource/inter-tight/400.css';
+import '@fontsource/inter-tight/500.css';
+import '@fontsource/inter-tight/600.css';
+import '@fontsource/inter-tight/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
 import '../styles/global.css';
 import '../styles/typography.css';
 import '../styles/components.css';
@@ -15,6 +25,8 @@ interface Props {
   keywords?: string;
   /** When true, no JSON-LD Organization is injected (only project pages might want CreativeWork instead). */
   noOrgSchema?: boolean;
+  /** When true, page gets noindex,nofollow (private / utility pages). */
+  noindex?: boolean;
 }
 
 const {
@@ -23,6 +35,7 @@ const {
   ogImage = "/films/processing-art-gallery-poster.jpg",
   keywords = "AI creative studio, studio IA, AI VFX studio, AI film production, AI commercials, generative video, creative direction, Paris, Moodwalkrs, premium AI content",
   noOrgSchema = false,
+  noindex = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
@@ -115,17 +128,15 @@ const websiteSchema = {
   <meta name="description" content={description} />
   <meta name="keywords" content={keywords} />
   <meta name="author" content="Moodwalkrs" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <meta name="googlebot" content="index, follow" />
+  {noindex
+    ? <meta name="robots" content="noindex, nofollow" />
+    : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />}
   <link rel="canonical" href={canonical} />
 
-  <!-- Alternate language hints (site is en, but signals to FR audience) -->
-  <link rel="alternate" hreflang="en" href={canonical} />
-  <link rel="alternate" hreflang="x-default" href={canonical} />
-
   <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230a0a0a'/%3E%3Ctext x='50' y='68' font-family='Arial Black' font-size='60' text-anchor='middle' fill='%23DCDCE2'%3EM%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="/og-logo.png" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
@@ -155,25 +166,33 @@ const websiteSchema = {
     </>
   )}
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- No-JS fallback: never leave content hidden if scripts can't run. -->
+  <noscript>
+    <style>
+      .preloader { display: none !important; }
+      .reveal, .reveal-stagger > * { opacity: 1 !important; transform: none !important; }
+      .cursor, .cursor-dot { display: none !important; }
+      body { cursor: auto !important; }
+    </style>
+  </noscript>
 
   <slot name="head" />
 </head>
 <body>
-  <!-- Preloader -->
-  <div class="preloader" id="preloader">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Preloader — purely cosmetic. Hidden by JS as soon as the DOM is ready,
+       and by a CSS fail-safe animation after 2.5 s no matter what. -->
+  <div class="preloader" id="preloader" aria-hidden="true">
     <div class="preloader__bar"></div>
-    <div class="preloader__label">MOODWALKRS · LOADING · 2026</div>
+    <div class="preloader__label">MOODWALKRS · LOADING</div>
   </div>
 
   <Grain />
   <Cursor />
   <Nav />
 
-  <main>
+  <main id="main">
     <slot />
   </main>
 
@@ -184,19 +203,22 @@ const websiteSchema = {
     import { initGSAP } from '../scripts/gsap-setup';
     import { initCursor } from '../scripts/cursor';
 
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        document.getElementById('preloader')?.classList.add('done');
-      }, 600);
+    // Module scripts run once the DOM is parsed — don't wait for `load`
+    // (which waits for every video/image and can hang on slow or filtered networks).
+    const hidePreloader = () => document.getElementById('preloader')?.classList.add('done');
+    setTimeout(hidePreloader, 500);
 
-      setTimeout(() => {
-        document.querySelector('.hero__wordmark')?.classList.add('is-faded');
-      }, 2300);
-    });
+    setTimeout(() => {
+      document.querySelector('.hero__wordmark')?.classList.add('is-faded');
+    }, 2300);
 
-    initLenis();
-    initCursor();
-    requestAnimationFrame(() => initGSAP());
+    // Each init is isolated: one failing module must never break the others.
+    const safe = (name: string, fn: () => void) => {
+      try { fn(); } catch (err) { console.warn(`[moodwalkrs] ${name} failed`, err); }
+    };
+    safe('lenis', initLenis);
+    safe('cursor', initCursor);
+    requestAnimationFrame(() => safe('gsap', initGSAP));
   </script>
 </body>
 </html>

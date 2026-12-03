@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { allProjects } from '../../data/projects';
+import { getPublicProjects } from '../../data/projects';
 
+// Only PUBLIC projects get a page. Private client films live exclusively in the
+// password-protected /clients vault (media served from /vault/, guarded by an edge function).
 export function getStaticPaths() {
-  return allProjects.map((p) => ({
+  return getPublicProjects().map((p) => ({
     params: { slug: p.slug },
     props: { project: p },
   }));
@@ -42,12 +44,7 @@ const creativeWorkSchema = {
   ogImage={project.cover}
   keywords={`${project.title}, ${project.category}, ${project.client ?? ''}, Moodwalkrs, AI creative studio, AI video production`}
 >
-  {project.private && (
-    <meta slot="head" name="robots" content="noindex, nofollow" />
-  )}
-  {!project.private && (
-    <script slot="head" type="application/ld+json" set:html={JSON.stringify(creativeWorkSchema)} />
-  )}
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(creativeWorkSchema)} />
   <section class="project">
     <a class="project__back" href="/#work">← Back to work</a>
 
@@ -83,7 +80,7 @@ const creativeWorkSchema = {
       ></video>
     ) : project.video ? (
       <div class="project__embed">
-        <iframe src={project.video} frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+        <iframe src={project.video} title={project.title} loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
     ) : (
       <div class="project__cover" style={`background-image:url('${project.cover}')`}></div>

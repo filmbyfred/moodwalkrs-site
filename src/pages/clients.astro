@@ -1,60 +1,33 @@
 ---
+// PRIVATE CLIENT VAULT
+// This page is served ONLY to authenticated visitors: the Netlify edge function
+// `netlify/edge-functions/vault-auth.ts` guards /clients/* and /vault/* and
+// rewrites anonymous visitors to /clients-login/.
+// The password is NOT in this repo — it lives in the Netlify env var CLIENTS_PASSWORD.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPrivateProjects, type Project } from '../data/projects';
 
 const films: Project[] = getPrivateProjects();
-
-// === PASSWORD ===
-// Change the password by editing this constant. It is plain text (not hashed) —
-// soft protection only. The film files themselves are still publicly addressable
-// on the Netlify CDN if someone guesses /films/{slug}.mp4. For real
-// confidentiality, host private films on Vimeo (private) or Frame.io.
-const CLIENT_PASSWORD = "moodwalkrs-2026";
 ---
 
 <BaseLayout
   title="Clients — Moodwalkrs"
   description="Confidential film selection for Moodwalkrs clients."
+  noindex={true}
+  noOrgSchema={true}
 >
   <section class="clients-page">
-    <!-- Password gate -->
-    <div class="gate" id="gate" data-pwd={CLIENT_PASSWORD}>
-      <div class="gate__inner">
-        <div class="gate__label">[ Private · Clients only ]</div>
-        <h1 class="gate__title">Locked.</h1>
-        <p class="gate__sub">Type your access key to view the confidential selection.</p>
-        <form class="gate__form" id="gate-form" autocomplete="off">
-          <input
-            class="gate__input"
-            id="gate-input"
-            type="password"
-            name="key"
-            placeholder="Access key"
-            aria-label="Access key"
-            spellcheck="false"
-            autocapitalize="off"
-            autofocus
-          />
-          <button class="gate__btn" type="submit">Unlock →</button>
-        </form>
-        <div class="gate__error" id="gate-error" aria-live="polite"></div>
-      </div>
-    </div>
-
-    <!-- Private gallery (hidden until unlocked) -->
-    <div class="vault" id="vault" hidden>
+    <div class="vault" id="vault">
       <div class="vault__head">
         <div class="vault__meta">
           <div class="section__label">Confidential · Clients</div>
           <h1 class="section__title">Selected for <em>your eyes.</em></h1>
         </div>
-        <button class="vault__signout" id="vault-signout" type="button">Sign out</button>
+        <a class="vault__signout" href="/clients/logout">Sign out</a>
       </div>
 
       {films.length === 0 ? (
-        <p class="vault__empty">
-          The vault is empty for now. Once private films are added to <code>src/data/projects.ts</code> with <code>private: true</code>, they'll show up here.
-        </p>
+        <p class="vault__empty">The vault is empty for now.</p>
       ) : (
         <div class="vault-gallery">
           {films.map((p, i) => (
@@ -65,8 +38,10 @@ const CLIENT_PASSWORD = "moodwalkrs-2026";
                   src={p.video}
                   poster={p.cover}
                   controls
+                  controlslist="nodownload"
+                  disablepictureinpicture
                   playsinline
-                  preload="metadata"
+                  preload="none"
                 ></video>
               </div>
               <div class="vault-film__meta">
@@ -90,50 +65,10 @@ const CLIENT_PASSWORD = "moodwalkrs-2026";
   </section>
 
   <script>
-    const gate = document.getElementById('gate') as HTMLElement | null;
-    const vault = document.getElementById('vault') as HTMLElement | null;
-    const form = document.getElementById('gate-form') as HTMLFormElement | null;
-    const input = document.getElementById('gate-input') as HTMLInputElement | null;
-    const errorEl = document.getElementById('gate-error') as HTMLElement | null;
-    const signoutBtn = document.getElementById('vault-signout') as HTMLButtonElement | null;
-    const PWD = gate?.dataset.pwd || '';
-    const LS_KEY = 'mw_clients_unlocked';
-
-    function unlock() {
-      if (!gate || !vault) return;
-      gate.hidden = true;
-      vault.hidden = false;
-      // Pause any other video when one starts playing — one film at a time.
-      const videos = document.querySelectorAll<HTMLVideoElement>('.vault-film__video');
-      videos.forEach((v) => {
-        v.addEventListener('play', () => {
-          videos.forEach((other) => { if (other !== v) other.pause(); });
-        });
-      });
-    }
-
-    // Already unlocked this session ?
-    if (localStorage.getItem(LS_KEY) === '1') {
-      unlock();
-    }
-
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const value = (input?.value || '').trim();
-      if (value === PWD) {
-        localStorage.setItem(LS_KEY, '1');
-        if (errorEl) errorEl.textContent = '';
-        unlock();
-      } else {
-        if (errorEl) errorEl.textContent = 'Wrong key.';
-        input?.classList.add('gate__input--shake');
-        setTimeout(() => input?.classList.remove('gate__input--shake'), 500);
-      }
-    });
-
-    signoutBtn?.addEventListener('click', () => {
-      localStorage.removeItem(LS_KEY);
-      location.reload();
-    });
+    // One film at a time
+    const videos = document.querySelectorAll<HTMLVideoElement>('.vault-film__video');
+    videos.forEach((v) => v.addEventListener('play', () => {
+      videos.forEach((o) => { if (o !== v) o.pause(); });
+    }));
   </script>
 </BaseLayout>

@@ -2,9 +2,9 @@
 import { site } from '../data/site';
 ---
 
-<nav class="nav">
-  <a class="nav__brand" href="/#top">
-    <span class="dot"></span> {site.brand}<span style="color:var(--acid)">.</span>
+<nav class="nav" aria-label="Main">
+  <a class="nav__brand" href="/#top" aria-label="Moodwalkrs — home">
+    <span class="dot" aria-hidden="true"></span> {site.brand}<span class="nav__brand-dot" aria-hidden="true">.</span>
   </a>
 
   <div class="nav__links">
@@ -31,7 +31,7 @@ import { site } from '../data/site';
 </nav>
 
 <!-- Mobile fullscreen drawer -->
-<div class="nav-drawer" id="nav-drawer" hidden>
+<div class="nav-drawer" id="nav-drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>
   <div class="nav-drawer__inner">
     <ul class="nav-drawer__links">
       {site.nav.map((item) => (
@@ -49,31 +49,48 @@ import { site } from '../data/site';
 <script>
   const burger = document.getElementById('nav-burger') as HTMLButtonElement | null;
   const drawer = document.getElementById('nav-drawer') as HTMLElement | null;
-  const links = document.querySelectorAll<HTMLAnchorElement>('[data-drawer-link]');
+  const main = document.getElementById('main');
+  let closeTimer: number | undefined;
 
-  function setOpen(open: boolean) {
+  function isOpen() { return burger?.getAttribute('aria-expanded') === 'true'; }
+
+  function setOpen(open: boolean, restoreFocus = true) {
     if (!burger || !drawer) return;
+    const lenis = (window as any).__lenis;
     burger.setAttribute('aria-expanded', String(open));
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     burger.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('menu-open', open);
+    window.clearTimeout(closeTimer);
+
     if (open) {
       drawer.hidden = false;
       requestAnimationFrame(() => drawer.classList.add('is-open'));
-      document.body.style.overflow = 'hidden';
+      lenis?.stop?.();
+      main?.setAttribute('inert', '');
+      drawer.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
     } else {
       drawer.classList.remove('is-open');
-      document.body.style.overflow = '';
-      setTimeout(() => { if (drawer) drawer.hidden = true; }, 300);
+      lenis?.start?.();
+      main?.removeAttribute('inert');
+      closeTimer = window.setTimeout(() => { drawer.hidden = true; }, 300);
+      if (restoreFocus) burger.focus({ preventScroll: true });
     }
   }
 
-  burger?.addEventListener('click', () => {
-    const open = burger.getAttribute('aria-expanded') === 'true';
-    setOpen(!open);
-  });
+  burger?.addEventListener('click', () => setOpen(!isOpen()));
 
-  links.forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  // Close when a link is tapped (in-page anchors included)
+  drawer?.querySelectorAll<HTMLAnchorElement>('[data-drawer-link]').forEach((a) =>
+    a.addEventListener('click', () => setOpen(false, false))
+  );
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setOpen(false);
+    if (e.key === 'Escape' && isOpen()) setOpen(false);
+  });
+
+  // Rotating to landscape / resizing to desktop closes the drawer
+  window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => {
+    if (e.matches && isOpen()) setOpen(false, false);
   });
 </script>

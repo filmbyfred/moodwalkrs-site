@@ -1,0 +1,50 @@
+---
+// Login screen for the client vault.
+// Anonymous requests to /clients/ are rewritten here by the edge function, so the
+// browser URL stays /clients/. The form POSTs to /clients/login, where the edge
+// function checks the password server-side and sets an HttpOnly session cookie.
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Clients — Moodwalkrs"
+  description="Private client area."
+  noindex={true}
+  noOrgSchema={true}
+>
+  <section class="clients-page">
+    <div class="gate">
+      <div class="gate__inner">
+        <div class="gate__label">[ Private · Clients only ]</div>
+        <h1 class="gate__title">Locked.</h1>
+        <p class="gate__sub">Type your access key to view the confidential selection.</p>
+        <form class="gate__form" method="POST" action="/clients/login">
+          <label class="sr-only" for="gate-input">Access key</label>
+          <input
+            class="gate__input"
+            id="gate-input"
+            type="password"
+            name="key"
+            placeholder="Access key"
+            required
+            maxlength="200"
+            autocomplete="current-password"
+            spellcheck="false"
+            autocapitalize="off"
+          />
+          <button class="gate__btn" type="submit">Unlock →</button>
+        </form>
+        <p class="gate__error" id="gate-error" role="alert" hidden>Wrong key.</p>
+        <p class="gate__help">No key? Write to <a href="mailto:hello@moodwalkrs.com">hello@moodwalkrs.com</a></p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    if (new URLSearchParams(location.search).has('e')) {
+      const err = document.getElementById('gate-error');
+      if (err) err.hidden = false;
+      document.getElementById('gate-input')?.classList.add('gate__input--shake');
+    }
+  </script>
+</BaseLayout>

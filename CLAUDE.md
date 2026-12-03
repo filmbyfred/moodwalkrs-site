@@ -10,7 +10,7 @@ Positionnement : studio créatif AI hybride (production, direction, VFX, tooling
 ## Stack technique
 
 - **Framework** : Astro v5.17.1 (static, `output: 'static'`)
-- **Hébergement** : GitHub Pages (à connecter) — deploy manuel via `git push origin main`
+- **Hébergement** : Netlify (repo GitHub filmbyfred/moodwalkrs-site) — deploy auto sur `git push origin main`
 - **Animations** : GSAP + ScrollTrigger (scroll reveals, parallax léger, word-by-word manifesto)
 - **Scroll** : Lenis (smooth scroll)
 - **Typos** : Archivo Black (display), Inter Tight (body), JetBrains Mono (labels)
@@ -168,3 +168,12 @@ Fichier : `src/scripts/gsap-setup.ts`
 - La DA est volontairement plus audacieuse que humainmade.com : on garde le noir profond mais on ose le vert acide comme signal "walk".
 - Garder le lang="en" — le site est international.
 - Les stats / chiffres dans la section Crew sont des placeholders faciles à ajuster dans `home.json > meta.crew`.
+
+## Sécurité & performance (audit déc. 2026)
+
+- **Zéro dépendance externe** au chargement : polices auto-hébergées (@fontsource), GSAP/Lenis bundlés, films sur Netlify. Ne JAMAIS rajouter Google Fonts, CDN, analytics ou embed tiers sans mettre à jour la CSP (`netlify.toml`).
+- **CSP stricte** dans `netlify.toml` (`script-src 'self'`) → pas de `<script>` inline : `vite.build.assetsInlineLimit: 0` dans `astro.config.mjs`.
+- **Fail-safes** : le preloader et les `.reveal` deviennent visibles en CSS après 2,5 s même si le JS est bloqué. Ne pas retirer.
+- **Espace client** : protégé côté serveur par `netlify/edge-functions/vault-auth.ts`. Mot de passe = variable d'env Netlify `CLIENTS_PASSWORD` (jamais dans le code). Films privés dans `public/vault/` (pas `public/films/`), `private: true` dans `projects.ts`, pas de page `/project/` générée pour eux.
+- **Liens** : jamais de `href="#"`. Si une URL n'existe pas encore, ne pas afficher le lien.
+- **Mentions légales** : `/legal/`, champs à remplir dans `site.ts > legal`.

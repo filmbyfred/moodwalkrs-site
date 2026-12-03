@@ -1,20 +1,23 @@
 ---
 import { site } from '../data/site';
 const year = new Date().getFullYear();
+const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
 <footer class="footer">
   <div>
-    <div class="footer__brand">{site.brand}<span style="color:var(--acid)">.</span></div>
+    <div class="footer__brand">{site.brand}<span class="nav__brand-dot">.</span></div>
     <p class="footer__tag">{site.tagline}<br/>Create. Produce. Accelerate.</p>
   </div>
 
   {site.footer.sections.map((sec) => (
     <div>
-      <h5>{sec.title}</h5>
+      <h2 class="footer__heading">{sec.title}</h2>
       <ul>
         {sec.links.map((l) => (
-          <li><a href={l.href}>{l.label}</a></li>
+          isExternal(l.href)
+            ? <li><a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}<span class="sr-only"> (opens in a new tab)</span></a></li>
+            : <li><a href={l.href}>{l.label}</a></li>
         ))}
       </ul>
     </div>
@@ -22,7 +25,7 @@ const year = new Date().getFullYear();
 
   <div class="footer__bottom">
     <span>© {year} {site.brand} — All rights reserved.</span>
-    <span>Privacy · Legal · Cookies</span>
+    <span><a href="/legal/">Legal notice</a> · <a href="/legal/#privacy">Privacy</a> · <a href="/legal/#cookies">Cookies</a></span>
     <span>Made by humans, with machines.</span>
   </div>
 </footer>
