@@ -29,3 +29,7 @@ yarn-error.log*
 
 # Raw masters — never push (use Drive instead)
 CLIENT FILMS/
+
+# Raw 4K masters dropped in the project folder — never commit
+MOODWALKRS NEW FILM*/
+*4K*.mp4
