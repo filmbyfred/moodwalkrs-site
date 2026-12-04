@@ -70,11 +70,6 @@ body {
   line-height: 1.45;
   overflow-x: hidden;
 }
-/* Native cursor is hidden ONLY once the custom cursor script is running
-   (class set by cursor.ts) — if JS fails, people still have a cursor. */
-html.has-cursor body,
-html.has-cursor a,
-html.has-cursor button { cursor: none; }
 
 /* Lenis smooth scroll: native smooth-scroll must be off while Lenis runs */
 html.lenis, html.lenis body { height: auto; }

@@ -165,6 +165,21 @@ export const allProjects: Project[] = [
   },
   // ===== PUBLIC PROJECTS =====
   {
+    title: "R8 Gordini",
+    slug: "r8-gordini",
+    category: "Automotive Film",
+    tag: "Automotive",
+    role: "Direction · AI · Post",
+    year: 2026,
+    cover: "/films/r8-gordini-poster.jpg",
+    preview: "/films/r8-gordini-preview.mp4",
+    video: "/films/r8-gordini.mp4",
+    description: "R8 Gordini — a night drive through the city, the icon reborn in blue and white. AI film directed by Moodwalkrs.",
+    gallery: [],
+    span: "xl",
+    ratio: "16:9"
+  },
+  {
     title: "Horse Drift",
     slug: "horse-drift",
     category: "AI Film",
